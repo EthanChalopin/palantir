@@ -1,0 +1,23 @@
+# Dépendances
+web/node_modules/
+node_modules/
+
+# Build Next.js
+web/.next/
+web/out/
+web/next-env.d.ts
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Miroir local optionnel des PDF (volumineux, non versionné)
+web/public/documents/
+pipeline/_mirror/
+
+# Divers
+.DS_Store
+*.log
+.env*
