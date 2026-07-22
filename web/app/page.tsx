@@ -3,20 +3,18 @@ import path from "node:path";
 import Explorer from "@/components/Explorer";
 import { Dataset } from "@/lib/types";
 
-// Stats lues au build (server component) pour l'en-tête ; l'exploration
-// interactive est déléguée au composant client <Explorer>.
-function loadStats(): Dataset["stats"] | null {
+// Le dataset est chargé côté serveur au moment du rendu.
+function loadDataset(): Dataset | null {
   try {
     const p = path.join(process.cwd(), "public", "data", "dataset.json");
-    const d = JSON.parse(fs.readFileSync(p, "utf-8")) as Dataset;
-    return d.stats;
+    return JSON.parse(fs.readFileSync(p, "utf-8")) as Dataset;
   } catch {
     return null;
   }
 }
 
 export default function Page() {
-  const stats = loadStats();
+  const data = loadDataset();
   return (
     <>
       <header className="masthead">
@@ -34,35 +32,63 @@ export default function Page() {
             documentaire et pédagogique.
           </p>
 
-          {stats && (
+          {data ? (
             <div className="statbar">
               <div className="stat">
-                <span className="num">{stats.total}</span>
+                <span className="num">{data.stats.total}</span>
                 <span className="lbl">Entrées</span>
               </div>
               <div className="stat">
-                <span className="num">{stats.documents}</span>
+                <span className="num">{data.stats.documents}</span>
                 <span className="lbl">Documents (PDF)</span>
               </div>
               <div className="stat">
-                <span className="num">{stats.revelations}</span>
+                <span className="num">{data.stats.revelations}</span>
                 <span className="lbl">Révélations presse</span>
               </div>
               <div className="stat">
-                <span className="num">{stats.programs_detected}</span>
+                <span className="num">{data.stats.programs_detected}</span>
                 <span className="lbl">Programmes</span>
               </div>
               <div className="stat">
-                <span className="num">{stats.collections}</span>
+                <span className="num">{data.stats.collections}</span>
                 <span className="lbl">Archives sources</span>
               </div>
+            </div>
+          ) : (
+            <div className="empty">
+              Impossible de charger le dataset. Relancer le pipeline : <code>npm run data</code>
             </div>
           )}
         </div>
       </header>
 
       <div className="container">
-        <Explorer />
+        {data ? (
+          <section className="guide">
+            <h2>Explorer l’affaire Snowden</h2>
+            <p>
+              Utilisez l’app comme un outil de recherche et de compréhension :
+              découvrez les grandes révélations techniques, les méthodes de
+              surveillance ciblées et le rôle de GCHQ / Five Eyes.
+            </p>
+            <div className="guide-grid">
+              <article>
+                <h3>Révélations techniques</h3>
+                <p>Accédez aux programmes Snowden majeurs : XKEYSCORE, PRISM, BOUNDLESS INFORMANT, MYSTIC, QUANTUM, BULLRUN/TURBINE.</p>
+              </article>
+              <article>
+                <h3>Méthodes de surveillance</h3>
+                <p>Analysez les cibles et techniques : téléphonie, métadonnées, espionnage de dirigeants, géants du web, cyberoffensives et Tor.</p>
+              </article>
+              <article>
+                <h3>Five Eyes / GCHQ</h3>
+                <p>Comprenez la dimension anglo-américaine de l’affaire et l’implication des réseaux de renseignement alliés.</p>
+              </article>
+            </div>
+          </section>
+        ) : null}
+        {data ? <Explorer data={data} /> : null}
       </div>
 
       <footer className="footer">

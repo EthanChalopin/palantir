@@ -10,6 +10,7 @@ Usage :
 import argparse
 import json
 import os
+import re
 import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
@@ -23,23 +24,35 @@ from collectors import iamcryptoki, collections  # noqa: E402
 DEFAULT_OUT = os.path.normpath(os.path.join(HERE, "..", "web", "public", "data", "dataset.json"))
 
 
+def _normalize_publication(pub: str | None) -> str:
+    if not pub:
+        return ""
+    return re.sub(r"\W+", "", pub.lower()).strip()
+
+
 def cross_link(entries: list[dict]) -> None:
     """Attache le lien article de presse aux documents de même date + même média."""
-    # index des révélations par (date, média normalisé)
     def okey(e):
-        pub = (e.get("publication_slug") or "").lower().replace(" ", "")
+        pub = _normalize_publication(e.get("publication_slug") or e.get("publication") or "")
         return (e.get("date"), pub)
 
     rev_by_key = defaultdict(list)
     for e in entries:
-        if e["kind"] == "revelation" and e.get("source_url"):
-            rev_by_key[okey(e)].append(e)
+        if e["kind"] != "revelation" or not e.get("source_url"):
+            continue
+        rev_by_key[okey(e)].append(e)
 
     linked = 0
     for e in entries:
         if e["kind"] != "document" or e.get("source_url"):
             continue
-        matches = rev_by_key.get(okey(e))
+        matches = rev_by_key.get(okey(e), [])
+        if not matches:
+            # fallback : essayer avec publication non normalisée si la clé normalisée échoue
+            pub = _normalize_publication(e.get("publication") or "")
+            date = e.get("date")
+            if date:
+                matches = [r for k, vals in rev_by_key.items() if k[0] == date and k[1] == pub for r in vals]
         if matches:
             e["source_url"] = matches[0]["source_url"]
             e["related_article_title"] = matches[0]["title"]
@@ -123,8 +136,10 @@ def main():
     print(f"  {before} -> {len(entries)} entrées")
 
     # tri : documents/révélations par date décroissante, collections à part
-    entries.sort(key=lambda e: (e["kind"] == "collection", e.get("date") or "0000",),
-                 reverse=False)
+    entries.sort(
+        key=lambda e: (e["kind"] != "collection", e.get("date") or "0000"),
+        reverse=True,
+    )
 
     facets = build_facets(entries)
     dataset = {
