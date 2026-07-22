@@ -14,9 +14,13 @@ du monde entier.
 ## ✨ Fonctionnalités
 
 - **636 entrées** agrégées : 474 documents (PDF), 154 révélations de presse, 8 archives externes.
-- **Recherche plein-texte** instantanée (Fuse.js) sur titres, programmes, médias, thèmes.
-- **Filtres à facettes** : type, programme (PRISM, XKEYSCORE, TEMPORA…), année, pays, média.
-- **Enrichissement automatique** : détection des noms de code de programmes, thèmes et pays.
+- **Recherche plein-texte** instantanée (Fuse.js) avec **surlignage** des termes.
+- **Filtres à facettes** : type, programme (PRISM, XKEYSCORE, TEMPORA…), thème, année, pays, média.
+- **Dossiers thématiques** (presets) : XKEYSCORE, PRISM, MYSTIC, GCHQ/Five Eyes, Tor…
+- **Page détail `/doc/[id]`** avec **visionneuse PDF intégrée** (proxy `application/pdf` sécurisé).
+- **État dans l'URL** : chaque recherche/filtre est partageable par lien.
+- **Enrichissement automatique** : détection des noms de code de programmes, thèmes et pays ;
+  titres lisibles dérivés de l'article de presse associé.
 - **Cross-linking** : chaque document est relié à son article de presse d'origine.
 
 ## 🏗️ Architecture
@@ -26,15 +30,21 @@ palantir/
 ├── pipeline/                  # Collecte de données (Python, sans dépendance externe)
 │   ├── reference.py           # Dictionnaires : programmes, médias/pays, thèmes
 │   ├── enrich.py              # Détection programmes / thèmes / pays
+│   ├── net.py                 # Accès réseau : cache disque + retry exponentiel
 │   ├── collectors/
 │   │   ├── iamcryptoki.py     # Source principale : dépôt GitHub (474 PDF + 156 liens)
 │   │   └── collections.py     # Registre des archives externes (ACLU, CJFE, Intercept…)
+│   ├── tests/                 # Tests unitaires (pytest, hors réseau)
 │   └── build.py               # Orchestrateur → génère le dataset
-└── web/                       # Application Next.js 14 (App Router, TypeScript)
-    ├── app/                   # Pages + styles
-    ├── components/            # Explorer (recherche/filtres) + EntryCard
-    ├── lib/types.ts           # Types du dataset
-    └── public/data/dataset.json   # Dataset généré par le pipeline
+├── web/                       # Application Next.js 14 (App Router, TypeScript)
+│   ├── app/
+│   │   ├── page.tsx           # Accueil (recherche/exploration)
+│   │   ├── doc/[id]/          # Page détail d'un document + visionneuse PDF
+│   │   └── api/pdf/           # Proxy PDF sécurisé (octet-stream → application/pdf)
+│   ├── components/            # Explorer (recherche/filtres) + EntryCard
+│   ├── lib/                   # types, chargement dataset, surlignage
+│   └── public/data/dataset.json   # Dataset généré par le pipeline
+└── .github/workflows/ci.yml   # CI : tests Python + typecheck & build web
 ```
 
 Le pipeline Python produit un fichier `dataset.json` que l'app Next.js charge côté client.
@@ -87,6 +97,19 @@ cd web
 npm run build
 npm start
 ```
+
+## 🧪 Développement & tests
+
+```bash
+# Tests du pipeline (hors réseau)
+cd pipeline && python -m pytest
+
+# Typecheck de l'app
+cd web && node node_modules/typescript/bin/tsc --noEmit
+```
+
+La **CI GitHub Actions** (`.github/workflows/ci.yml`) exécute automatiquement, à chaque
+push/PR sur `main` : les tests Python, puis le typecheck et le build de l'app web.
 
 ## 🗂️ Sources de données
 

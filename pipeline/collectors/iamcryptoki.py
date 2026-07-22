@@ -15,21 +15,17 @@ le téléchargement local complet est un script séparé (mirror.py).
 """
 import json
 import re
-import urllib.request
 from datetime import datetime
+
+try:  # import robuste : via le package (build.py) ou en exécution directe
+    from net import fetch as _get
+except ImportError:  # pragma: no cover
+    from ..net import fetch as _get  # type: ignore
 
 REPO = "iamcryptoki/snowden-archive"
 BRANCH = "master"
 RAW = f"https://raw.githubusercontent.com/{REPO}/{BRANCH}"
 API_TREE = f"https://api.github.com/repos/{REPO}/git/trees/{BRANCH}?recursive=1"
-
-UA = {"User-Agent": "snowden-archive-explorer/1.0 (research)"}
-
-
-def _get(url: str) -> bytes:
-    req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return r.read()
 
 
 def _slug(*parts: str) -> str:

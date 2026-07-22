@@ -8,12 +8,12 @@ Usage :
     python build.py --out chemin.json
 """
 import argparse
+import hashlib
 import json
 import os
 import re
 import sys
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -73,6 +73,27 @@ def dedupe(entries: list[dict]) -> list[dict]:
             if score(e) > score(cur):
                 by_id[e["id"]] = e
     return list(by_id.values())
+
+
+def set_display_titles(entries: list[dict]) -> None:
+    """Choisit un titre lisible : le titre de l'article de presse quand il existe
+    (bien plus parlant que le nom de fichier), sinon le titre dérivé du slug.
+    Conserve le nom technique du document comme label secondaire."""
+    for e in entries:
+        if e["kind"] == "document":
+            art = e.get("related_article_title")
+            e["display_title"] = art or e.get("title")
+            e["doc_label"] = e.get("title") if art else None
+        else:
+            e["display_title"] = e.get("title")
+            e["doc_label"] = None
+
+
+def content_hash(entries: list[dict]) -> str:
+    """Empreinte déterministe du contenu : ne change que si les données changent
+    (évite le bruit dans les diffs git à chaque régénération)."""
+    canon = json.dumps(entries, ensure_ascii=False, sort_keys=True)
+    return hashlib.sha256(canon.encode("utf-8")).hexdigest()[:16]
 
 
 def build_facets(entries: list[dict]) -> dict:
@@ -141,9 +162,11 @@ def main():
         reverse=True,
     )
 
+    set_display_titles(entries)
+
     facets = build_facets(entries)
     dataset = {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "content_hash": content_hash(entries),
         "stats": {
             "total": len(entries),
             "documents": sum(1 for e in entries if e["kind"] == "document"),

@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { Entry } from "@/lib/types";
+import { highlight } from "@/lib/highlight";
 
 const KIND_LABEL: Record<string, string> = {
   document: "Document",
@@ -15,13 +17,27 @@ function flag(cc: string | null): string {
   );
 }
 
-export default function EntryCard({ e }: { e: Entry }) {
+export default function EntryCard({ e, query = "" }: { e: Entry; query?: string }) {
+  const title = highlight(e.display_title, query);
+
   return (
     <article className={`card k-${e.kind}`}>
       <div className="card-top">
-        <h4>{e.title}</h4>
+        <h4>
+          {e.kind === "document" ? (
+            <Link href={`/doc/${e.id}`}>{title}</Link>
+          ) : e.source_url ? (
+            <a href={e.source_url} target="_blank" rel="noopener noreferrer">
+              {title}
+            </a>
+          ) : (
+            title
+          )}
+        </h4>
         <span className={`kind-tag ${e.kind}`}>{KIND_LABEL[e.kind] ?? e.kind}</span>
       </div>
+
+      {e.doc_label && <div className="doc-label">{e.doc_label}</div>}
 
       <div className="meta">
         {e.date && <span className="date">{e.date}</span>}
@@ -36,7 +52,7 @@ export default function EntryCard({ e }: { e: Entry }) {
         <span className="flag">{e.archive}</span>
       </div>
 
-      {e.description && <p className="desc">{e.description}</p>}
+      {e.description && <p className="desc">{highlight(e.description, query)}</p>}
 
       {(e.programs.length > 0 || e.topics.length > 0) && (
         <div className="badges">
@@ -54,9 +70,14 @@ export default function EntryCard({ e }: { e: Entry }) {
       )}
 
       <div className="links">
+        {e.kind === "document" && (
+          <Link href={`/doc/${e.id}`} className="detail-link">
+            ▣ Fiche &amp; aperçu
+          </Link>
+        )}
         {e.document_url && (
           <a href={e.document_url} target="_blank" rel="noopener noreferrer">
-            ▣ {e.kind === "collection" ? "Dépôt / GitHub" : "Document (PDF)"}
+            {e.kind === "collection" ? "Dépôt / GitHub ↗" : "PDF brut ↗"}
           </a>
         )}
         {e.source_url && (

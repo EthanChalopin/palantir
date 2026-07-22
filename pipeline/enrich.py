@@ -51,8 +51,13 @@ def resolve_outlet(slug: str) -> tuple[str, str | None]:
 
 
 def enrich(entry: dict) -> dict:
-    """Ajoute programs / topics / country à une entrée à partir de ses textes."""
+    """Ajoute programs / topics / country à une entrée à partir de ses textes.
+
+    Le titre de l'article de presse associé (related_article_title), bien plus
+    descriptif que le nom de fichier, est inclus pour améliorer la détection.
+    """
     texts = [entry.get("title", ""), entry.get("slug", ""),
+             entry.get("related_article_title", ""),
              entry.get("local_path", ""), entry.get("description", "")]
     entry["programs"] = detect_programs(*texts)
     entry["topics"] = detect_topics(*texts)

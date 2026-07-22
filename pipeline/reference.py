@@ -130,14 +130,67 @@ PROGRAMS = {
         "aliases": ["co-traveler", "cotraveler", "co_traveler"],
         "desc": "Suivi et corrélation des déplacements via la géolocalisation des téléphones.",
     },
-    "BOUNDLESS": {  # sécurité si alias tronqué
+    "OAKSTAR": {
         "agency": "NSA", "country": "US",
-        "aliases": [],
-        "desc": "",
+        "aliases": ["oakstar"],
+        "desc": "Programme SSO de collecte via partenariats avec des opérateurs télécom.",
+    },
+    "RAMPART-A": {
+        "agency": "NSA", "country": "US",
+        "aliases": ["rampart-a", "rampart_a", "rampart a"],
+        "desc": "Accès aux câbles internationaux via des partenaires de renseignement tiers.",
+    },
+    "MARINA": {
+        "agency": "NSA", "country": "US",
+        "aliases": ["marina"],
+        "desc": "Base de données conservant les métadonnées internet des cibles sur un an.",
+    },
+    "MAINWAY": {
+        "agency": "NSA", "country": "US",
+        "aliases": ["mainway"],
+        "desc": "Base de données des métadonnées téléphoniques (analyse des réseaux d'appels).",
+    },
+    "NUCLEON": {
+        "agency": "NSA", "country": "US",
+        "aliases": ["nucleon"],
+        "desc": "Base de données du contenu vocal des communications interceptées.",
+    },
+    "PINWALE": {
+        "agency": "NSA", "country": "US",
+        "aliases": ["pinwale"],
+        "desc": "Base de données stockant le contenu (emails, documents) collecté.",
+    },
+    "LEVITATION": {
+        "agency": "CSE", "country": "CA",
+        "aliases": ["levitation"],
+        "desc": "Surveillance de masse des téléchargements sur les sites d'hébergement de fichiers.",
+    },
+    "OLYMPIA": {
+        "agency": "CSE", "country": "CA",
+        "aliases": ["olympia"],
+        "desc": "Outil canadien d'exploitation réseau (ex. ministère brésilien des Mines).",
+    },
+    "SKYNET": {
+        "agency": "NSA", "country": "US",
+        "aliases": ["skynet"],
+        "desc": "Apprentissage automatique sur métadonnées mobiles pour identifier des cibles.",
+    },
+    "GILGAMESH": {
+        "agency": "NSA", "country": "US",
+        "aliases": ["gilgamesh"],
+        "desc": "Géolocalisation de téléphones pour le ciblage de frappes de drones.",
+    },
+    "SHENANIGANS": {
+        "agency": "NSA", "country": "US",
+        "aliases": ["shenanigans"],
+        "desc": "Collecte aéroportée de données Wi-Fi et de géolocalisation.",
+    },
+    "WELLSPRING": {
+        "agency": "NSA", "country": "US",
+        "aliases": ["wellspring"],
+        "desc": "Extraction et reconnaissance d'images de visages dans les communications.",
     },
 }
-# retire l'entrée de secours vide
-PROGRAMS.pop("BOUNDLESS", None)
 
 # ---------------------------------------------------------------------------
 # Médias : slug (nom de fichier ou backtick README) -> (nom propre, pays)
@@ -223,6 +276,17 @@ TOPICS = {
     "location": "Géolocalisation",
     "social": "Réseaux sociaux / graphes",
     "budget": "Budget du renseignement",
+    "bitcoin": "Cryptomonnaies",
+    "drone": "Frappes ciblées / drones",
+    "satellite": "Satellite",
+    "cable": "Câbles sous-marins",
+    "undersea": "Câbles sous-marins",
+    "facial": "Reconnaissance faciale",
+    "face": "Reconnaissance faciale",
+    "sms": "SMS",
+    "text message": "SMS",
+    "vpn": "Chiffrement",
+    "roaming": "Téléphonie",
 }
 
 # Pays d'agences Five Eyes / partenaires (pour affichage)

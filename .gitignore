@@ -17,7 +17,13 @@ venv/
 web/public/documents/
 pipeline/_mirror/
 
+# Cache réseau du pipeline
+pipeline/.cache/
+
 # Divers
 .DS_Store
 *.log
 .env*
+
+# Artefact incrémental TypeScript
+web/tsconfig.tsbuildinfo

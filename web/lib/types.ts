@@ -6,6 +6,8 @@ export interface Entry {
   date: string | null;
   year: number | null;
   title: string;
+  display_title: string;
+  doc_label: string | null;
   slug: string;
   publication: string | null;
   publication_slug: string | null;
@@ -27,7 +29,7 @@ export interface Facet {
 }
 
 export interface Dataset {
-  generated_at: string;
+  content_hash: string;
   stats: {
     total: number;
     documents: number;

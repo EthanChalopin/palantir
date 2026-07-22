@@ -1,17 +1,6 @@
-import fs from "node:fs";
-import path from "node:path";
+import { Suspense } from "react";
 import Explorer from "@/components/Explorer";
-import { Dataset } from "@/lib/types";
-
-// Le dataset est chargé côté serveur au moment du rendu.
-function loadDataset(): Dataset | null {
-  try {
-    const p = path.join(process.cwd(), "public", "data", "dataset.json");
-    return JSON.parse(fs.readFileSync(p, "utf-8")) as Dataset;
-  } catch {
-    return null;
-  }
-}
+import { loadDataset } from "@/lib/dataset";
 
 export default function Page() {
   const data = loadDataset();
@@ -88,7 +77,11 @@ export default function Page() {
             </div>
           </section>
         ) : null}
-        {data ? <Explorer data={data} /> : null}
+        {data ? (
+          <Suspense fallback={<div className="empty">Chargement de l&apos;explorateur…</div>}>
+            <Explorer data={data} />
+          </Suspense>
+        ) : null}
       </div>
 
       <footer className="footer">
